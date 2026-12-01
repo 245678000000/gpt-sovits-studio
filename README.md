@@ -42,28 +42,33 @@
 
 ## 系统架构
 
-```text
-PC / 手机浏览器 / 外部 Agent
-          │ HTTPS (Web / SSE / REST / OpenAI /v1/audio/speech)
-          ▼
-┌─────────────────────────────────────────────────────────────┐
-│ 控制面 (单容器: FastAPI + SQLite WAL + React/Vite)           │
-│  ├── 管理员会话 / API Key / Worker Token                     │
-│  ├── 声音库 (智能切片 + 多参考融合) / 任务队列 / 微调任务管理  │
-│  ├── Google Colab 隧道控制器 (抢卡 / 额度 / 看门狗 / 热切底模) │
-│  └── StorageBackend (Google Drive / S3-R2-OSS / Local)      │
-└──────────────┬──────────────────────────────────┬───────────┘
-               │ Jupyter Kernel WS 隧道            │ OAuth / S3 API
-               │ (或 HTTPS Pull Worker)           │
-               ▼                                  ▼
-┌─────────────────────────────────┐  ┌─────────────────────────────┐
-│ 云端按需 GPU (Colab T4/L4/A100) │  │ 云端持久化存储               │
-│  ├── uv 独立 Python 3.10 环境   │  │  ├── cache/*.tar.zst (加速包)│
-│  ├── 官方 GPT-SoVITS v2ProPlus/v4│ │  ├── voices/{id}/ (主+辅+源) │
-│  ├── Whisper 自动打标 & 双阶段微调│ │  ├── models/{gpt,sovits}/   │
-│  └── 仅监听 127.0.0.1:9880      │  │  ├── outputs/ (项目/按月WAV) │
-└─────────────────────────────────┘  │  └── datasets/ (训练素材)    │
-                                     └─────────────────────────────┘
+```mermaid
+flowchart TB
+    Client["PC / 手机浏览器 / 外部 AI Agent"]
+    Client -->|"HTTPS · Web / SSE / REST / OpenAI /v1/audio/speech"| CP
+
+    subgraph CP["控制面（单容器：FastAPI + SQLite WAL + React/Vite）"]
+        Auth["管理员会话 · API Key · Worker Token"]
+        Core["声音库（智能切片/多参考融合）· 任务队列 · 微调任务管理"]
+        Tunnel["Google Colab 隧道引擎（抢卡 · 额度 · 看门狗 · 热切底模）"]
+        StoreAPI["StorageBackend（Google Drive · S3/R2/OSS · Local）"]
+    end
+
+    Tunnel -->|"Jupyter Kernel WebSocket 隧道 / HTTPS Pull Worker"| GPU
+    StoreAPI -->|"OAuth2 / S3 API"| Storage
+
+    subgraph GPU["云端按需 GPU（Colab T4 / L4 / A100 / 外部 Worker）"]
+        Env["uv 独立 Python 3.10 + PyTorch 2.6 CUDA 12.4"]
+        Infer["官方 GPT-SoVITS v2ProPlus / v4（仅监听 127.0.0.1:9880）"]
+        Train["Whisper 自动打标 · 3 阶段特征声纹提取 · 双阶段微调"]
+    end
+
+    subgraph Storage["云端持久化存储（Google Drive / S3 / 本地卷）"]
+        Cache["cache/*.tar.zst（6 线程环境加速包）"]
+        Voices["voices/{id}/（主参考 + 辅助参考 + 原始长音频）"]
+        Models["models/{gpt,sovits}/（专属微调 .ckpt / .pth）"]
+        Outputs["outputs/ & datasets/（项目音频归档与训练素材）"]
+    end
 ```
 
 ---
