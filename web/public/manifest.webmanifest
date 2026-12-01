@@ -1,0 +1,16 @@
+{
+  "name": "GPT-SoVITS Studio",
+  "short_name": "SoVITS Studio",
+  "display": "standalone",
+  "start_url": "/",
+  "background_color": "#F6F6F5",
+  "theme_color": "#141413",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

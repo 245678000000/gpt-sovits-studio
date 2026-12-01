@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Node / Frontend
+web/node_modules/
+web/dist/
+*.log
+
+# Runtime data & secrets
+data/
+config/private/
+.env
+*.db
+*.db-shm
+*.db-wal
+
+# OS
+.DS_Store

@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --studio-bg: #f6f6f5;
+  --studio-card: #ffffff;
+  --studio-border: #e5e5e3;
+  --studio-ink: #141413;
+  --studio-muted: #6e6e6a;
+  --studio-accent-soft: #fdf1eb;
+}
+
+.dark {
+  --studio-bg: #0c0c0b;
+  --studio-card: #161615;
+  --studio-border: #2a2a28;
+  --studio-ink: #f5f5f4;
+  --studio-muted: #a1a19a;
+  --studio-accent-soft: rgba(217, 93, 36, 0.16);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--studio-bg);
+    color: var(--studio-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  audio {
+    height: 38px;
+    border-radius: 10px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.safe-bottom {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+input[type="range"].studio-range {
+  accent-color: #141413;
+}
+
+.dark input[type="range"].studio-range {
+  accent-color: #f5f5f4;
+}

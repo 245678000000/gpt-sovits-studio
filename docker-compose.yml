@@ -1,0 +1,59 @@
+services:
+  # VPS 常驻控制面（轻量单容器，默认绑定本地回环端口，建议前置 Caddy/Nginx HTTPS 反向代理）
+  control-plane:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: gpt-sovits-studio
+    restart: unless-stopped
+    ports:
+      - "${STUDIO_BIND_HOST:-127.0.0.1}:${STUDIO_PORT:-8795}:8795"
+    environment:
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
+      - WORKER_TOKEN=${WORKER_TOKEN:-}
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config
+
+  # 可选：在具备 NVIDIA GPU 的机器上一键拉起真实 GPU Worker（docker compose --profile gpu-worker up -d）
+  gpu-worker:
+    profiles: ["gpu-worker"]
+    build:
+      context: .
+      dockerfile: worker/Dockerfile
+    container_name: gpt-sovits-worker
+    restart: unless-stopped
+    environment:
+      - CONTROL_PLANE_URL=${CONTROL_PLANE_URL:-http://control-plane:8795}
+      - WORKER_TOKEN=${WORKER_TOKEN:?请在 .env 中填入与控制面一致的 WORKER_TOKEN}
+      - WORKER_NAME=${WORKER_NAME:-local-gpu-worker}
+      - WORKER_PROVIDER=${WORKER_PROVIDER:-manual}
+      - WORKER_FP16=${WORKER_FP16:-true}
+    volumes:
+      # 持久化预训练模型权重，避免每次重启重新下载
+      - ./pretrained_models:/opt/GPT-SoVITS/GPT_SoVITS/pretrained_models
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  # 可选：无 GPU 本地联调 Mock Worker（docker compose --profile mock-worker up -d）
+  mock-worker:
+    profiles: ["mock-worker"]
+    build:
+      context: .
+      dockerfile: worker/Dockerfile
+      args:
+        INSTALL_GPT_SOVITS: "false"
+    container_name: gpt-sovits-mock-worker
+    environment:
+      - CONTROL_PLANE_URL=http://control-plane:8795
+      - WORKER_TOKEN=${WORKER_TOKEN:?请在 .env 中填入 WORKER_TOKEN}
+      - WORKER_NAME=mock-8gb-worker
+      - WORKER_MOCK_ENGINE=true
+    depends_on:
+      control-plane:
+        condition: service_healthy
