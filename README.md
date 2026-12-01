@@ -4,6 +4,18 @@
 
 ---
 
+## 界面预览
+
+### 语音合成工作台（旗舰底模切换 · 多参考融合 · 批量台词 · 底部悬浮生成栏）
+
+![语音合成工作台](docs/screenshots/studio-workspace.jpg)
+
+### Google Colab 算力与额度控制台（CU 余额监控 · 4 步启动进度 · 实时运行日志）
+
+![Google Colab 算力与额度控制台](docs/screenshots/compute-dashboard.png)
+
+---
+
 ## 核心特性
 
 ### 1. Google Colab 独立隧道引擎（零公网 IP 即开即用）
